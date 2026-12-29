@@ -1,6 +1,6 @@
 # Pitch control for a 5 MW wind turbine
 
-[![Automated checks](https://github.com/DoubelKiller/wind-turbine-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DoubelKiller/wind-turbine-control/actions/workflows/ci.yml) · [Run locally](#run-the-comparison) · [Simulink models](models/) · [Thesis plots and data](results/) · [Portfolio](https://github.com/DoubelKiller)
+[![Automated checks](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml) · [Run locally](#run-the-comparison) · [Simulink models](models/) · [Thesis plots and data](results/) · [Portfolio](https://github.com/eduardlych)
 
 **How much more do the blades have to move to hold rotor speed steady?** In three simulations, my frequency-domain PI tuning reduced the RMS rotor speed error by **55–69%** relative to a second fixed PI tuning. The blades travelled **18–26%** further. I chose the first tuning for speed regulation, with increased tower motion as a reason to investigate structural loads next.
 
@@ -67,7 +67,7 @@ With Make installed, `make check` runs the last three commands. They check the n
 
 ### Can I rerun the six thesis simulations?
 
-Use MATLAB R2025b with Simulink, as in the [automated check](.github/workflows/ci.yml). [View the six recorded simulations](https://github.com/DoubelKiller/wind-turbine-control/actions/runs/51703546333/job/159830426122). The [runner](run_thesis.m) supplies model variables and aligns the logged signals.
+Use MATLAB R2025b with Simulink, as in the [automated check](.github/workflows/ci.yml). [View the six recorded simulations](https://github.com/eduardlych/wind-turbine-control/actions/runs/51703546333/job/159830426122). The [runner](run_thesis.m) supplies model variables and aligns the logged signals.
 
 ```matlab
 [metrics, trace] = run_thesis("wind1");
@@ -92,7 +92,7 @@ LCD1 reduced error and increased travel in **40 of 40 pairs**. Peak absolute tow
 
 ![Each point shows the change in pitch travel and speed error for a paired wind input](figures/wind-sweep.svg)
 
-[Paired CSV](results/wind-sweep.csv) · [Chart calculation](sweep_report.py) · [Recorded Simulink run](https://github.com/DoubelKiller/wind-turbine-control/actions/runs/51702585810)
+[Paired CSV](results/wind-sweep.csv) · [Chart calculation](sweep_report.py) · [Recorded Simulink run](https://github.com/eduardlych/wind-turbine-control/actions/runs/51702585810)
 
 To regenerate all 80 simulations in MATLAB with Simulink, run [wind_sweep.m](wind_sweep.m) and save a separate file for comparison.
 
@@ -110,4 +110,4 @@ The two models, tuning scripts and selected figures come from my individual BSc 
 - J. Jonkman et al., *Definition of a 5-MW Reference Wind Turbine for Offshore System Development*, NREL/TP-500-38060, 2009. Reference turbine.
 - L. C. Henriksen, *Model Predictive Control of a Wind Turbine*, DTU, IMM-M.Sc.-2007-41, 2007. The turbulence filter approximates curves in Figure 2.2.
 
-[Ask a technical question in a public GitHub issue](https://github.com/DoubelKiller/DoubelKiller/issues/new)
+[Ask a technical question in a public GitHub issue](https://github.com/eduardlych/eduardlych/issues/new)
