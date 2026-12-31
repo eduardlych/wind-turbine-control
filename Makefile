@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Eduard Lych
 PYTHON ?= python3
 .PHONY: check plot
 
 check:
-	$(PYTHON) -B verify.py
-	$(PYTHON) -B check_slx.py
+	$(PYTHON) -B -m unittest -v verify check_slx test_steps test_benchmark
 	$(PYTHON) -B sweep_report.py --check
 
 plot:

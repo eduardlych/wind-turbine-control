@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Eduard Lych
 """Render the 500–580 s disturbance window directly from simulated states."""
 from replay import HERE, GAINS, WIND_DT, SPEED_REF, wind_series, simulate
 

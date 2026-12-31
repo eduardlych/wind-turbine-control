@@ -2,9 +2,31 @@
 
 [![Automated checks](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml) · [Run locally](#run-the-comparison) · [Simulink models](models/) · [Thesis plots and data](results/) · [Portfolio](https://github.com/eduardlych)
 
-**How much more do the blades have to move to hold rotor speed steady?** In three simulations, my frequency-domain PI tuning reduced the RMS rotor speed error by **55–69%** relative to a second fixed PI tuning. The blades travelled **18–26%** further. I chose the first tuning for speed regulation, with increased tower motion as a reason to investigate structural loads next.
+**Can a turbine hold its speed more closely without making the blades work harder?** Compare two PI controllers on the same simulated wind, then try your own gains. In all [40 follow-up comparisons](#follow-up-study-with-40-new-wind-inputs), the controller with lower rotor speed error also demanded more blade movement.
 
-**My role.** For my individual BSc thesis at DTU, I modelled the turbine and its flexible tower in Simulink, linearised the plant, tuned the controllers and compared them under identical wind inputs. The portfolio adds a common simulation runner, a Python replay and a [study of 40 additional wind inputs](#follow-up-study-with-40-new-wind-inputs).
+I’m [Eduard Lych](https://github.com/eduardlych), an electrical engineering MSc student at the Technical University of Denmark. I built the original Simulink models for my individual BSc thesis. I now maintain a Python implementation so students can run the experiment without MATLAB or special hardware.
+
+## Try your own controller
+
+Use Python 3.9 or later. All imports are from the standard library or this repository. On Windows, use `py -3` in place of `python3`.
+
+```sh
+git clone https://github.com/eduardlych/wind-turbine-control.git
+cd wind-turbine-control
+python3 benchmark.py steps --gains 148.9421 25
+```
+
+This keeps the proportional gain of LCD1 and reduces its integral gain from 55.8162 to 25. The seven wind plateaus are generated in memory.
+
+| Python simulation | RMS rotor speed error (rad/s) | Pitch travel (°) | Peak tower displacement (mm) |
+| --- | ---: | ---: | ---: |
+| LCD1 | 0.0008247 | 13.245 | 52.28 |
+| Search | 0.0020818 | 11.381 | 44.67 |
+| Your trial | 0.0012105 | 11.669 | 47.28 |
+
+The trial gives up some speed accuracy to reduce blade travel. Try `python3 benchmark.py wind1 --gains 148.9421 25` to see whether that trade-off holds through gusts. The [lab guide](EXPERIMENTS.md) covers units, CSV traces, JSON and a portable version for offline use.
+
+**Scope.** The [MIT licence](LICENSE) covers the marked Python files and Makefile. The [thesis archive](results/) is separate. On the step input, Python predicts 15–17% less total pitch travel than Simulink. [See the comparison](EXPERIMENTS.md#where-the-simulations-differ) before using absolute values.
 
 ![Profile 1 in the Python replay, showing the wind drop, speed error and blade movement](figures/response.svg)
 
@@ -56,14 +78,13 @@ Python 3.9 or later, standard library only.
 
 ```sh
 python3 replay.py
-python3 verify.py
-python3 check_slx.py
+python3 -m unittest -v verify check_slx test_steps test_benchmark
 python3 sweep_report.py --check
 ```
 
 The [replay](replay.py) integrates the reduced model on [profile 1](data/wind.csv) using fourth-order Runge–Kutta with a 25 ms step. Expect RMS errors near **0.0087440 / 0.0194391 rad/s** and pitch travel near **320.12 / 257.67°**. RMS error and travel agree with the archived Simulink values to within 0.4%. Peak rate differs by up to about 5.3%.
 
-With Make installed, `make check` runs the last three commands. They check the numerical results, inspect both SLX archives for matching plant subsystems and verify the follow-up plot against its CSV. These commands do not launch Simulink. Use `make plot` to regenerate the two SVG charts.
+With Make installed, `make check` runs the last two commands. They test both wind inputs, the actuator limits, CSV and JSON output and the portable build. They also compare both SLX plant definitions and verify the follow-up plot against its CSV. These commands do not launch Simulink. Use `make plot` to regenerate the two SVG charts.
 
 ### Can I rerun the six thesis simulations?
 
@@ -107,7 +128,11 @@ These simulations use synthetic wind, an empirical power coefficient, a local th
 
 The two models, tuning scripts and selected figures come from my individual BSc thesis, *Modellering og regulering af en vindmølle*, submitted 26 June 2026. I adapted the parameter setup and wind generators from the project scripts.
 
-- J. Jonkman et al., *Definition of a 5-MW Reference Wind Turbine for Offshore System Development*, NREL/TP-500-38060, 2009. Reference turbine.
-- L. C. Henriksen, *Model Predictive Control of a Wind Turbine*, DTU, IMM-M.Sc.-2007-41, 2007. The turbulence filter approximates curves in Figure 2.2.
+- J. Jonkman et al., [Definition of a 5-MW Reference Wind Turbine for Offshore System Development](https://doi.org/10.2172/947422), NREL/TP-500-38060, 2009. Reference turbine.
+- L. C. Henriksen, [Model Predictive Control of a Wind Turbine](https://www2.imm.dtu.dk/pubdb/edoc/imm5256.pdf), DTU, IMM-M.Sc.-2007-41, 2007. The turbulence filter approximates curves in Figure 2.2.
 
-[Ask a technical question in a public GitHub issue](https://github.com/eduardlych/eduardlych/issues/new)
+## Maintenance and reuse
+
+[Report a reproducible result](https://github.com/eduardlych/wind-turbine-control/issues/new/choose) or [contribute a test](CONTRIBUTING.md). I am particularly interested in comparisons of pitch travel across solvers and sampling grids.
+
+The [MIT licence](LICENSE) applies only to Python source files, including tests, and the Makefile marked `SPDX-License-Identifier: MIT`. MATLAB code, Simulink models, data, figures and thesis materials are outside that grant. The [portable step experiment](EXPERIMENTS.md#portable-step-experiment) contains just the marked runtime code and its licence.

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Eduard Lych
 """Rebuild the post-thesis sensitivity chart from paired Simulink runs."""
 import argparse
 import csv

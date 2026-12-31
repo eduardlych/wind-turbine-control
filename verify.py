@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Eduard Lych
 """Numerical checks against the thesis. Run with Python 3.9 or later."""
 import csv
 from cmath import phase

@@ -1,7 +1,10 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Eduard Lych
 """Region 3 simulation rebuilt from the BSc project equations, in SI units and degrees."""
 from functools import lru_cache
-from math import exp, pi, sqrt
+from math import exp, isfinite, pi, sqrt
 from pathlib import Path
+from typing import NamedTuple
 
 HERE = Path(__file__).resolve().parent
 GAINS = {"LCD1": (148.9421, 55.8162), "Search": (165.53, 7.5068)}
@@ -75,6 +78,14 @@ def advance(state, derivative, step):
 
 def simulate(wind, gains, subdivisions=2):
     """Integrate with RK4 and linearly interpolated wind, returning each wind tick."""
+    if type(subdivisions) is not int or subdivisions < 1:
+        raise ValueError("subdivisions must be a positive integer")
+    if len(wind) < 2:
+        raise ValueError("At least two wind samples are required")
+    if not all(map(isfinite, wind)):
+        raise ValueError("Wind samples must be finite")
+    if len(gains) != 2 or not all(map(isfinite, gains)):
+        raise ValueError("Expected a finite pair of PI gains")
     state = (SPEED_REF, PITCH_0, 0.0, 0.0, 0.0)
     yield state
     dt = WIND_DT / subdivisions
@@ -93,26 +104,60 @@ def simulate(wind, gains, subdivisions=2):
 
 def wind_series():
     lines = (HERE / 'data/wind.csv').read_text(encoding="ascii").splitlines()
+    if len(lines) != 14002 or lines[0] != "wind_m_s":
+        raise ValueError("Profile 1 needs a wind_m_s header and 14,001 samples")
     return [float(s) for s in lines[1:]]
 
 
-def metrics(states):
-    """Compare on 12,000 samples using the archived analysis script's convention."""
-    seconds = (len(states) - 1) * WIND_DT
-    dt = seconds / 11999
-    first = next(i for i in range(12000) if i * dt >= 100)
-    speed, pitch, tower = [], [], []
-    for i in range(12000):
-        x = i * (len(states) - 1) / 11999
-        lower = min(int(x), len(states) - 2)
-        fraction = x - lower
-        for col, target in [(0, speed), (1, pitch), (3, tower)]:
-            target.append((1 - fraction)*states[lower][col] + fraction*states[lower+1][col])
-    rates = [abs(b - a) / (2 * dt) for a, b in zip(pitch[first-1:], pitch[first+1:])]
-    rates.append(abs(pitch[-1] - pitch[-2]) / dt)
+class Sample(NamedTuple):
+    time_s: float
+    error_rad_s: float
+    pitch_deg: float
+    rate_deg_s: float
+    tower_m: float
+
+
+def samples(states, count=None):
+    """Align the outputs and differentiate pitch before trimming the warm-up."""
+    n = len(states)
+    if count is None:
+        count = n
+    if n < 2 or count < 2:
+        raise ValueError("At least two samples are required")
+    dt = (n - 1) * WIND_DT / (count - 1)
+
+    def interpolate(i):
+        if count == n:
+            return states[i]
+        x = i * (n - 1) / (count - 1)
+        j = min(int(x), n - 2)
+        u = x - j
+        return tuple((1 - u)*a + u*b for a, b in zip(states[j], states[j + 1]))
+
+    grid = [interpolate(i) for i in range(count)]
+    for i, (omega, beta, _, tower, _) in enumerate(grid):
+        left, right = max(0, i - 1), min(count - 1, i + 1)
+        rate = (grid[right][1] - grid[left][1]) / ((right - left) * dt)
+        yield Sample(i * dt, omega - SPEED_REF, beta, rate, tower)
+
+
+def score(trace, start_s):
+    """Score the selected window on the uniformly spaced output grid."""
+    window = [s for s in trace if s.time_s >= start_s]
+    if len(window) < 2:
+        raise ValueError("The evaluation window needs at least two samples")
+    dt = (window[-1].time_s - window[0].time_s) / (len(window) - 1)
+    if not all(all(map(isfinite, s)) for s in window):
+        raise ValueError("Non-finite simulation output")
+    rates = [abs(s.rate_deg_s) for s in window]
     travel = dt * (sum(rates) - 0.5 * (rates[0] + rates[-1]))
-    rms = sqrt(sum((v - SPEED_REF)**2 for v in speed[first:]) / (len(speed) - first))
-    return rms, travel, max(rates), max(abs(v) for v in tower[first:])
+    rms = sqrt(sum(s.error_rad_s**2 for s in window) / len(window))
+    return rms, travel, max(rates), max(abs(s.tower_m) for s in window)
+
+
+def metrics(states):
+    """Profile 1 uses the 12,000-point analysis grid from run_thesis.m."""
+    return score(samples(states, 12000), 100)
 
 
 if __name__ == "__main__":

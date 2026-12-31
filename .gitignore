@@ -6,3 +6,7 @@ __pycache__/
 *.slx.original
 slprj/
 matlab/design/files/
+
+# Local experiments
+*.pyz
+/trace.csv

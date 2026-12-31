@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 Eduard Lych
 """Static checks of the archived SLX sources. Does not launch Simulink."""
 from pathlib import Path
 import unittest
