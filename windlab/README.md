@@ -1,6 +1,6 @@
 # WindLab · NREL 5-MW
 
-[**Open the live simulator ↗**](https://eduardlych.github.io/wind-turbine-control/) · [Offline HTML](https://github.com/eduardlych/wind-turbine-control/raw/refs/heads/main/windlab/WindLab-NREL-5MW.html) · [Validation PDF](verification/WindLab-Validation.pdf) · [Back to the project](../)
+[**Open the live simulator ↗**](https://eduardlych.github.io/wind-turbine-control/) · [Offline ZIP](https://eduardlych.github.io/wind-turbine-control/WindLab-Offline.zip) · [Validation PDF](verification/WindLab-Validation.pdf) · [Back to the project](../)
 
 [![Two pitch controllers responding to the same turbulent wind in WindLab](../figures/windlab.png)](https://eduardlych.github.io/wind-turbine-control/)
 
@@ -19,7 +19,7 @@ The full-run thesis comparison appears for the original profiles and gains. Use 
 
 ## Run locally
 
-[Download the standalone HTML](https://github.com/eduardlych/wind-turbine-control/raw/refs/heads/main/windlab/WindLab-NREL-5MW.html) and double-click it, or open [dist/index.html](dist/index.html) from a local clone. Keep the files in that folder together. The portable file embeds the scripts, styles, typeface and font licence. No server, account, installation or internet connection is needed to run it. Export results before closing the page or switching experiments.
+[Download the offline ZIP](https://eduardlych.github.io/wind-turbine-control/WindLab-Offline.zip) and extract it. Double-click `WindLab-NREL-5MW.html` to run the simulator. The ZIP includes a quick start, validation report and a comparison CSV. From a local clone, you can also open [dist/index.html](dist/index.html). Keep the files in that folder together. The portable file embeds the scripts, styles, typeface and font licence. No server, account, installation or internet connection is needed to run it. Export results before closing the page or switching experiments.
 
 ## First experiments
 
@@ -57,9 +57,11 @@ cd windlab
 python3 build.py
 ```
 
-The build produces `WindLab-NREL-5MW.html` in this directory. The optional first argument sets a different output path. The live site serves the same portable file as `index.html` on the separate `gh-pages` branch. Source edits on `main` require a rebuild and a corresponding update to that branch.
+The build produces `WindLab-NREL-5MW.html` in this directory. The optional first argument sets a different output path. The live site serves the same portable file as `index.html` on the separate `gh-pages` branch. After changing the simulator on `main`, rebuild the HTML and update both the page and the copy in `WindLab-Offline.zip` on that branch.
 
 ## Reproduce the checks
+
+[![WindLab checks](https://github.com/eduardlych/wind-turbine-control/actions/workflows/windlab.yml/badge.svg?branch=main)](https://github.com/eduardlych/wind-turbine-control/actions/workflows/windlab.yml)
 
 Use Node.js 20+ for the JavaScript checks. Run these commands from the **windlab directory** after building. The core tests have no third-party JavaScript dependencies. Use a POSIX shell or Windows Command Prompt for the redirected files.
 

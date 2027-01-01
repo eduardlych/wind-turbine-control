@@ -1,6 +1,6 @@
 # Pitch control for the NREL 5-MW wind turbine
 
-[**Launch WindLab ↗**](https://eduardlych.github.io/wind-turbine-control/) · [Download offline HTML](https://github.com/eduardlych/wind-turbine-control/raw/refs/heads/main/windlab/WindLab-NREL-5MW.html) · [Experiment guide](windlab/) · [Validation report (PDF)](windlab/verification/WindLab-Validation.pdf)
+[**Launch WindLab ↗**](https://eduardlych.github.io/wind-turbine-control/) · [Download offline ZIP](https://eduardlych.github.io/wind-turbine-control/WindLab-Offline.zip) · [Experiment guide](windlab/) · [Validation report (PDF)](windlab/verification/WindLab-Validation.pdf)
 
 [![WindLab, with the NREL turbine and simulated traces of rotor speed under two PI controllers](figures/windlab.png)](https://eduardlych.github.io/wind-turbine-control/)
 
@@ -16,7 +16,7 @@
 
 The opening chart shows seconds 70–130 of Model 1. The circular arrow rewinds to zero. **ChatGPT PI** in WindLab and **Search** below refer to the same fixed controller. All calculations run locally in your browser.
 
-For offline use, [download the HTML file](https://github.com/eduardlych/wind-turbine-control/raw/refs/heads/main/windlab/WindLab-NREL-5MW.html) and open it directly in your browser. The [source and tests](windlab/) include a [comparison with the thesis tables](windlab/verification/comparison.csv).
+For offline use, [download the ZIP](https://eduardlych.github.io/wind-turbine-control/WindLab-Offline.zip) and extract it. Open `WindLab-NREL-5MW.html` in your browser. The [source and tests](windlab/) include a [comparison with the thesis tables](windlab/verification/comparison.csv).
 
 I’m [Eduard Lych](https://github.com/eduardlych), an electrical engineering MSc student at the Technical University of Denmark. I built the original Simulink models for my individual BSc thesis. The Python and browser implementations let you repeat the experiments without MATLAB or special hardware.
 
@@ -149,4 +149,4 @@ The two models, tuning scripts and selected figures come from my individual BSc 
 
 [Report a reproducible result](https://github.com/eduardlych/wind-turbine-control/issues/new/choose) or [contribute a test](CONTRIBUTING.md). I am particularly interested in comparisons of pitch travel across solvers and sampling grids.
 
-The [MIT licence](LICENSE) applies only to Python source files, including tests, and the Makefile marked `SPDX-License-Identifier: MIT`. MATLAB code, Simulink models, data, figures and thesis materials are outside that grant. The WindLab simulator and validation report are outside that grant. The [Inter typeface](windlab/dist/OFL.txt) has its own SIL Open Font License. The [portable step experiment](EXPERIMENTS.md#portable-step-experiment) contains just the marked runtime code and its licence.
+The [MIT licence](LICENSE) applies only to Python source files, including tests, and the Makefile marked `SPDX-License-Identifier: MIT`. The grant excludes MATLAB code, Simulink models, data, figures, thesis materials, the WindLab simulator and its validation report. The [Inter typeface](windlab/dist/OFL.txt) has its own SIL Open Font License. The [portable step experiment](EXPERIMENTS.md#portable-step-experiment) contains just the marked runtime code and its licence.
