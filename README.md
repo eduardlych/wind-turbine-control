@@ -1,10 +1,24 @@
-# Pitch control for a 5 MW wind turbine
+# Pitch control for the NREL 5-MW wind turbine
 
-[![Automated checks](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml) · [Run locally](#run-the-comparison) · [Simulink models](models/) · [Thesis plots and data](results/) · [Portfolio](https://github.com/eduardlych)
+[**Launch WindLab ↗**](https://eduardlych.github.io/wind-turbine-control/) · [Download offline HTML](https://github.com/eduardlych/wind-turbine-control/raw/refs/heads/main/windlab/WindLab-NREL-5MW.html) · [Experiment guide](windlab/) · [Validation report (PDF)](windlab/verification/WindLab-Validation.pdf)
 
-**Can a turbine hold its speed more closely without making the blades work harder?** Compare two PI controllers on the same simulated wind, then try your own gains. In all [40 follow-up comparisons](#follow-up-study-with-40-new-wind-inputs), the controller with lower rotor speed error also demanded more blade movement.
+[![WindLab, with the NREL turbine and simulated traces of rotor speed under two PI controllers](figures/windlab.png)](https://eduardlych.github.io/wind-turbine-control/)
 
-I’m [Eduard Lych](https://github.com/eduardlych), an electrical engineering MSc student at the Technical University of Denmark. I built the original Simulink models for my individual BSc thesis. I now maintain a Python implementation so students can run the experiment without MATLAB or special hardware.
+**Can tighter rotor speed control justify more blade movement?** At a target of 12.1 rpm, the LCD1 controller held speed more closely in [all 40 follow-up simulations](#follow-up-study-with-40-new-wind-inputs). It also moved the blades farther in every run. WindLab lets you test both tunings on the same wind and see how this trade-off changes.
+
+[![Automated checks](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/eduardlych/wind-turbine-control/actions/workflows/ci.yml) · [Python replay](#try-your-own-controller) · [Simulink models](models/) · [Thesis plots and data](results/) · [Portfolio](https://github.com/eduardlych)
+
+## Try WindLab in your browser
+
+1. **[Open the simulator](https://eduardlych.github.io/wind-turbine-control/)** and choose **Compare → Finish run**. Both controllers receive the same 700 seconds of turbulent wind. Compare their RMS speed error, pitch travel and peak tower deflection.
+2. **Select Frequency analysis** to see why the two designs behave differently. With tower dynamics enabled, both cross unity gain near 0.75 rad/s. Their phase margins are about 60° and 83°.
+3. **Run your own experiment.** Return to **Simulator**, choose **Constant wind**, then **Inject gust**. Change Kp or Ki, inspect the curves and select **Export CSV** to save both runs.
+
+The opening chart shows seconds 70–130 of Model 1. The circular arrow rewinds to zero. **ChatGPT PI** in WindLab and **Search** below refer to the same fixed controller. All calculations run locally in your browser.
+
+For offline use, [download the HTML file](https://github.com/eduardlych/wind-turbine-control/raw/refs/heads/main/windlab/WindLab-NREL-5MW.html) and open it directly in your browser. The [source and tests](windlab/) include a [comparison with the thesis tables](windlab/verification/comparison.csv).
+
+I’m [Eduard Lych](https://github.com/eduardlych), an electrical engineering MSc student at the Technical University of Denmark. I built the original Simulink models for my individual BSc thesis. The Python and browser implementations let you repeat the experiments without MATLAB or special hardware.
 
 ## Try your own controller
 
@@ -135,4 +149,4 @@ The two models, tuning scripts and selected figures come from my individual BSc 
 
 [Report a reproducible result](https://github.com/eduardlych/wind-turbine-control/issues/new/choose) or [contribute a test](CONTRIBUTING.md). I am particularly interested in comparisons of pitch travel across solvers and sampling grids.
 
-The [MIT licence](LICENSE) applies only to Python source files, including tests, and the Makefile marked `SPDX-License-Identifier: MIT`. MATLAB code, Simulink models, data, figures and thesis materials are outside that grant. The [portable step experiment](EXPERIMENTS.md#portable-step-experiment) contains just the marked runtime code and its licence.
+The [MIT licence](LICENSE) applies only to Python source files, including tests, and the Makefile marked `SPDX-License-Identifier: MIT`. MATLAB code, Simulink models, data, figures and thesis materials are outside that grant. The WindLab simulator and validation report are outside that grant. The [Inter typeface](windlab/dist/OFL.txt) has its own SIL Open Font License. The [portable step experiment](EXPERIMENTS.md#portable-step-experiment) contains just the marked runtime code and its licence.

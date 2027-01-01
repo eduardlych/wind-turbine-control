@@ -1,0 +1,36 @@
+name: WindLab
+on:
+  push:
+    branches: [main]
+    paths: ['windlab/**', '.github/workflows/windlab.yml']
+  pull_request:
+    paths: ['windlab/**', '.github/workflows/windlab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify the turbine, controllers and portable build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: windlab
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Rebuild the offline application
+        run: |
+          python3 build.py "$RUNNER_TEMP/windlab.html"
+          cmp WindLab-NREL-5MW.html "$RUNNER_TEMP/windlab.html"
+      - name: Check nonlinear dynamics and loop margins
+        run: |
+          node --version
+          node tests/plant-test.js
+          node tests/analysis-test.js
+          node tests/rotor-test.js
+      - name: Replay the thesis wind profiles
+        run: |
+          node tests/replay.js > "$RUNNER_TEMP/replay.json"
+          python3 tests/compare-results.py "$RUNNER_TEMP/replay.json"

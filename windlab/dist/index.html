@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d13">
+  <title>WindLab · NREL 5-MW simulator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d151e' rx='8'/%3E%3Cpath fill='%2350e6dc' d='M15 14L18 2l2 9-3 4zm4 3 12 4-10 1-4-3zm-5 1L4 27l4-8 6-3z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="top frame">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <defs><linearGradient id="mark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#92fff5"/><stop offset="1" stop-color="#20c8cf"/></linearGradient>
+          <path id="blade" d="M16.15 14.85C15 9.7 18.7 3 23 .5c.3 4.7.4 11.6-3.6 14.7l-1.6-.85z" fill="url(#mark)"/></defs>
+          <use href="#blade"/><use href="#blade" transform="rotate(120 18 18)"/><use href="#blade" transform="rotate(240 18 18)"/><circle cx="18" cy="18" r="2.55" fill="#b9fff9"/>
+        </svg>WindLab
+      </div>
+      <nav aria-label="Workspace">
+        <button data-tab="sim" class="selected" aria-pressed="true"><i data-i="dashboard"></i>Simulator</button>
+        <button data-tab="freq" aria-pressed="false"><i data-i="wave"></i>Frequency analysis</button>
+        <button data-tab="compare" aria-pressed="false"><i data-i="compare"></i>Compare</button>
+      </nav>
+      <div class="actions">
+        <button id="info" class="plain" aria-label="Model notes"><i data-i="book"></i><span>Model notes</span></button>
+        <button id="export" class="subtle"><i data-i="download"></i>Export CSV</button>
+      </div>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="toolbar">
+      <div class="title"><h1>NREL 5-MW</h1><span class="tag">Region 3</span></div>
+      <div class="playback">
+        <span id="status"><b></b><span>Running</span></span>
+        <div class="clock" title="Simulation time in minutes and seconds"><i data-i="clock"></i><time id="clock">00:00.0</time></div>
+        <label class="picker compact">
+          <select id="speed" aria-label="Simulation speed">
+            <option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option>
+            <option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="30">30×</option>
+          </select>
+        </label>
+        <button id="restart" class="subtle icon" title="Restart run at 0 s" aria-label="Restart run"><i data-i="reset"></i></button>
+        <button id="play" class="primary" title="Play or pause (Space)"><i data-i="pause"></i><span>Pause</span></button>
+      </div>
+    </div>
+    <div class="layout">
+      <div class="work">
+        <section id="sim" class="page">
+          <div class="scene panel" id="scene">
+            <canvas id="rotor" aria-label="Three-dimensional NREL 5-MW rotor. Drag to orbit and use the zoom buttons to adjust distance."></canvas>
+            <div class="vignette"></div>
+            <div class="telemetry" id="telemetry">
+              <div data-field="wind"><div><i data-i="wind"></i>Wind speed</div><strong>—</strong> <small>m/s</small></div>
+              <div data-field="rpm"><div><i data-i="rotor"></i>Rotor speed</div><strong>—</strong> <small>rpm</small></div>
+              <div data-field="power"><div><i data-i="bolt"></i>Electrical power</div><strong>—</strong> <small>MW</small></div>
+              <div data-field="beta"><div><i data-i="pitch"></i>Blade pitch</div><strong>—</strong> <small>°</small></div>
+              <div data-field="y"><div><i data-i="tower"></i>Tower deflection</div><strong>—</strong> <small>mm</small></div>
+            </div>
+            <div class="floating">
+              <button id="flow" aria-pressed="true" aria-label="Toggle wind streaks" title="Toggle wind streaks"><i data-i="wind"></i></button>
+              <span></span>
+              <button id="minus" aria-label="Zoom out" title="Zoom out"><i data-i="minus"></i></button>
+              <button id="plus" aria-label="Zoom in" title="Zoom in"><i data-i="plus"></i></button>
+              <button id="center" aria-label="Reset camera" title="Reset camera"><i data-i="center"></i></button>
+              <button data-expand="scene" aria-label="Expand 3D view" title="Expand 3D view"><i data-i="expand"></i></button>
+            </div>
+            <div id="viewOptions" class="picker dark">
+              <i data-i="cube"></i><select id="camera" aria-label="Camera angle"><option value="default">Orbit view</option><option value="front">Front view</option><option value="side">Side view</option></select>
+            </div>
+            <div id="alert" role="status" hidden></div>
+            <div class="track" aria-hidden="true"><div id="runProgress"></div></div>
+          </div>
+          <section class="panel plotPanel" id="response">
+            <div class="plotHeader">
+              <h2>Time response</h2>
+              <div class="plotTools">
+                <label class="picker"><select id="signal" aria-label="Plotted measurement"></select></label>
+                <label class="picker"><select id="period" aria-label="Time window"><option value="15">15 s</option><option value="30">30 s</option><option value="60" selected>60 s</option><option value="120">120 s</option><option value="300">300 s</option><option value="0">Full run</option></select></label>
+                <button data-expand="response" class="icon plain" title="Expand time plot" aria-label="Expand time plot"><i data-i="expand"></i></button>
+              </div>
+            </div>
+            <div class="legend" id="timeLegend"></div>
+            <div class="plot" id="timeChart"></div>
+          </section>
+        </section>
+        <section id="freq" class="page" hidden>
+          <section class="panel plotPanel" id="bode">
+            <div class="plotHeader"><h2>Open-loop Bode</h2><button class="plain icon" data-expand="bode" aria-label="Expand Bode plots"><i data-i="expand"></i></button></div>
+            <div class="legend" id="bodeLegend"></div>
+            <div id="magnitude" class="plot"></div><div id="phase" class="plot"></div>
+          </section>
+          <section class="panel plotPanel" id="stepPanel">
+            <div class="plotHeader"><h2>Closed-loop step response</h2><button class="plain icon" data-expand="stepPanel" aria-label="Expand step response"><i data-i="expand"></i></button></div>
+            <div class="legend" id="stepLegend"></div>
+            <div class="plot" id="stepChart"></div>
+          </section>
+          <div class="footnote">Small-signal model at 17.24 m/s and 19.38° pitch. Bode plots use L = −CG. The reference step is normalized, with a 2% settling band.</div>
+        </section>
+        <section id="compare" class="page" hidden>
+          <section class="panel tablePanel">
+            <div class="plotHeader"><h2>Controller comparison</h2><button id="finish" class="subtle"><i data-i="fast"></i>Finish run</button></div>
+            <p id="runRange"></p>
+            <table id="comparison"><thead></thead><tbody></tbody></table>
+            <div id="benchmark" hidden></div>
+            <p id="compareNote"></p>
+          </section>
+          <section class="panel plotPanel" id="compareGraph">
+            <div class="plotHeader"><h2>Run history</h2><div class="plotTools"><label class="picker"><select id="compareSignal" aria-label="Comparison measurement"></select></label><button data-expand="compareGraph" class="plain icon" aria-label="Expand comparison"><i data-i="expand"></i></button></div></div>
+            <div class="legend" id="compLegend"></div>
+            <div class="plot" id="compChart"></div>
+          </section>
+        </section>
+      </div>
+      <aside>
+        <section class="panel controls">
+          <div class="heading"><h2><i data-i="sliders"></i>Controls</h2><button class="minor" id="defaults" title="Restore original controller gains, wind and tower settings"><i data-i="reset"></i>Reset all</button></div>
+          <div class="controlGroup">
+            <div class="field"><label for="profile">Wind profile</label>
+              <label class="picker wide"><select id="profile">
+                <option value="m1">Model 1 · Turbulent</option>
+                <option value="m2">Model 2 · Low to high</option>
+                <option value="stairs">Staircase · 0.5 m/s steps</option>
+                <option value="step">Tower test · +1 m/s step</option>
+                <option value="constant">Constant wind</option>
+              </select></label>
+            </div>
+            <div id="windField" class="field rangeField"></div>
+            <div class="gustSplit">
+              <button id="gust"><i data-i="gust"></i><span>Inject gust</span></button>
+              <button id="gustSettings" aria-label="Gust settings" title="Adjust amplitude and duration"><span id="gustLabel">+2 m/s</span><i data-i="chevron"></i></button>
+              <div id="gustPop" hidden>
+                <label>Amplitude <select id="amplitude"><option value="-3">−3 m/s</option><option value="-2">−2 m/s</option><option value="-1">−1 m/s</option><option value="1">+1 m/s</option><option value="2" selected>+2 m/s</option><option value="3">+3 m/s</option><option value="5">+5 m/s</option></select></label>
+                <label>Duration <select id="duration"><option>3 s</option><option selected>6 s</option><option>12 s</option><option>30 s</option><option>60 s</option></select></label>
+              </div>
+            </div>
+          </div>
+          <div class="controlGroup">
+            <div class="field"><div class="fieldHead">Pitch controller <button id="restoreGains" title="Restore this pair of gains" aria-label="Restore selected PI gains" hidden><i data-i="reset"></i></button></div>
+              <div class="segments" id="controller">
+                <button data-mode="0" aria-pressed="true">LCD1 PI</button><button data-mode="1" aria-pressed="false">ChatGPT PI</button><button data-mode="2" aria-pressed="false">Manual</button>
+              </div>
+            </div>
+            <div class="field rangeField gain" id="kpField"></div>
+            <div class="field rangeField gain" id="kiField"></div>
+            <div class="field rangeField" id="pitchField" hidden></div>
+            <p id="manualNote" hidden>Manual pitch bypasses the controller. Both PI runs continue in parallel.</p>
+          </div>
+          <div class="controlGroup switchRow"><label for="tower"><i data-i="tower"></i>Tower dynamics</label><input id="tower" type="checkbox" role="switch" checked aria-label="Tower dynamics" title="Switch model and load its two original gain sets"></div>
+        </section>
+        <section class="panel metrics">
+          <div class="heading"><h2>Loop metrics</h2><button id="details" class="minor">Analysis<i data-i="arrow"></i></button></div>
+          <div id="metricGrid">
+            <div title="Phase margin at the critical gain crossover"><label>Phase margin</label><strong id="pm"></strong></div>
+            <div title="Gain margin at the critical phase crossover"><label>Gain margin</label><strong id="gm"></strong></div>
+            <div title="Peak overshoot of the linear reference step"><label>Overshoot</label><strong id="os"></strong></div>
+            <div title="Time to stay inside the 2% band"><label>Settling time</label><strong id="ts"></strong></div>
+          </div>
+          <p id="metricNote" hidden></p>
+        </section>
+      </aside>
+    </div>
+    <footer><span>Eduard Lych <b>·</b> DTU Electrical Engineering</span><span>Region 3 pitch control <b>·</b> RK4 <b>·</b> Δt 10 ms</span></footer>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="notes">
+    <div class="heading"><h2>Model notes</h2><button class="plain icon" id="close" aria-label="Close notes"><i data-i="close"></i></button></div>
+    <div class="article">
+      <h3>Wind turbine pitch control</h3>
+      <p>Eduard Lych, <em>Modellering og regulering af en vindmølle</em>, DTU, 26 June 2026. This is the thesis’s reduced Region 3 model. Its validation uses simulations, without field measurements.</p>
+      <h4>Run a test</h4>
+      <p>The first view opens partway into a computed Model 1 run. Restart rewinds to 0 s. Space pauses or resumes. Adjusting wind speed holds a constant input from that instant. Gusts add a smooth one-cosine pulse, limited to 11.4–25 m/s. Changing the wind profile restarts the time axis. Changing tower dynamics also loads the matching PI gains.</p>
+      <p>Both PI controllers see the same wind. Select either one to inspect it or edit its gains. Manual starts a separate open-loop branch at the current state. The tower test selects manual pitch at 19.38° and applies a wind step after 10 s. Compare → Finish run computes the rest without waiting for playback.</p>
+      <h4>What the numbers mean</h4>
+      <p>Linear margins and step metrics use the thesis transfer functions at 17.24 m/s, 19.38° and 12.1 rpm, even as wind changes. Setting Ki to zero clears the integrator for pure proportional control. The PI error is ω − ω₀ in rad/s and its output is in degrees. An infinite gain margin means there is no finite phase crossover in this model. A dash indicates a missing or unresolved metric.</p>
+      <p>The time plots use a nonlinear rotor with constant generator torque. Electrical power can exceed the nominal 5 MW. Speed approaching zero is outside the intended operating regime. Tower displacement is relative to the operating position, positive downwind. Thrust uses the thesis approximation C<sub>T</sub> ∝ C<sub>p</sub>.</p>
+      <h4>Inputs and geometry</h4>
+      <p>The two synthetic wind profiles follow the project scripts with seed 7. The staircase uses seven levels held for 160 s with tower motion and 100 s with the rigid plant. The rotor has 63 m radius and 90 m hub height. Blade chord, twist and orientation follow NREL/TP-500-38060. Surface detail, landscape and wind streaks are illustrative. Drag the scene to orbit.</p>
+      <p>Charts support pointer inspection. Click legend entries to hide or restore curves. An asterisk marks modified gains. CSV exports 20 Hz samples. Constant-wind runs retain up to one hour, dropping the oldest minute when full. Extended technical checks and source references are in the accompanying validation report.</p>
+    </div>
+  </dialog>
+  <script src="plant.js"></script>
+  <script src="wind.js"></script>
+  <script src="analysis.js"></script>
+  <script src="rotor.js"></script>
+  <script src="plots.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
